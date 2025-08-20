@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hooked on Insights</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        .slide {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+            position: relative;
+            opacity: 0;
+            animation: fadeIn 1s ease-out forwards;
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        /* Opening Hook Slide */
+        .hook-slide {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            text-align: center;
+        }
+        
+        .hook-number {
+            font-size: 15rem;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+            text-shadow: 0 0 40px rgba(255,255,255,0.5);
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .hook-text {
+            font-size: 2.5rem;
+            margin-top: 2rem;
+            max-width: 900px;
+            animation: slideUp 1s ease-out 0.5s both;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        /* Title Slide */
+        .title-slide {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .main-title {
+            font-size: 4.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 0 0 20px rgba(255,255,255,0.5); }
+            to { text-shadow: 0 0 30px rgba(255,255,255,0.8), 0 0 40px rgba(255,255,255,0.5); }
+        }
+        
+        .subtitle {
+            font-size: 1.8rem;
+            opacity: 0.9;
+            text-align: center;
+        }
+        
+        /* Hook Type Cards */
+        .hooks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            max-width: 1400px;
+            margin: 3rem auto;
+        }
+        
+        .hook-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            transform: translateY(0);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+        }
+        
+        .hook-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .hook-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+        
+        .hook-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: #ffd700;
+        }
+        
+        .hook-example {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            opacity: 0.95;
+            font-style: italic;
+        }
+        
+        /* Interactive Visual Example */
+        .visual-example {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            width: 100%;
+        }
+        
+        .example-container {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+        }
+        
+        .example-visual {
+            flex: 1;
+            min-width: 400px;
+            position: relative;
+        }
+        
+        .transform-container {
+            position: relative;
+            height: 400px;
+        }
+        
+        .static-table {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.8s ease;
+        }
+        
+        .table-row {
+            background: rgba(255,255,255,0.2);
+            height: 40px;
+            margin: 10px 0;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            padding: 0 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .chart-animation {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            display: flex;
+            align-items: flex-end;
+            padding: 2rem;
+            gap: 1rem;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.8s ease;
+        }
+        
+        .chart-animation.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .static-table.hidden {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, #fff, rgba(255,255,255,0.7));
+            border-radius: 10px 10px 0 0;
+            position: relative;
+            transition: height 1s ease;
+        }
+        
+        .bar.animated {
+            animation: growBar 1.5s ease-out forwards;
+        }
+        
+        @keyframes growBar {
+            from { height: 0; }
+        }
+        
+        .bar:nth-child(1) { height: 60%; }
+        .bar:nth-child(2) { height: 85%; }
+        .bar:nth-child(3) { height: 45%; }
+        .bar:nth-child(4) { height: 90%; }
+        .bar:nth-child(5) { height: 70%; }
+        
+        .bar-label {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+        
+        .bar-value {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .transform-button {
+            margin-top: 2rem;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .transform-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .example-text {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .example-title {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .example-description {
+            font-size: 1.3rem;
+            line-height: 1.8;
+        }
+        
+        /* Interactive Demo */
+        .interactive-demo {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            text-align: center;
+        }
+        
+        .demo-question {
+            font-size: 3rem;
+            margin-bottom: 3rem;
+            font-weight: bold;
+        }
+        
+        .demo-options {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .demo-button {
+            padding: 1.5rem 3rem;
+            font-size: 1.3rem;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid #fff;
+            border-radius: 50px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .demo-button:hover {
+            background: #fff;
+            color: #4facfe;
+            transform: scale(1.1);
+        }
+        
+        .reveal-answer {
+            margin-top: 3rem;
+            padding: 2rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            font-size: 1.5rem;
+            display: none;
+        }
+        
+        .reveal-answer.show {
+            display: block;
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        /* Additional Ideas Section */
+        .ideas-slide {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+        }
+        
+        .ideas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 2rem auto;
+        }
+        
+        .idea-card {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .idea-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.3);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+        
+        .idea-number {
+            display: inline-block;
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .idea-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: #2d3436;
+        }
+        
+        .idea-description {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #2d3436;
+            opacity: 0.9;
+        }
+        
+        /* Cliffhanger Example */
+        .cliffhanger-slide {
+            background: linear-gradient(135deg, #f43b47 0%, #453a94 100%);
+            text-align: center;
+        }
+        
+        .countdown {
+            font-size: 8rem;
+            font-weight: bold;
+            animation: countPulse 1s infinite;
+        }
+        
+        @keyframes countPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+        
+        /* Best Practices */
+        .practices-slide {
+            background: linear-gradient(135deg, #3494e6 0%, #ec6ead 100%);
+        }
+        
+        .practices-list {
+            list-style: none;
+            max-width: 1000px;
+            margin: 2rem auto;
+        }
+        
+        .practice-item {
+            font-size: 1.5rem;
+            margin: 2rem 0;
+            padding-left: 3rem;
+            position: relative;
+            animation: slideIn 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .practice-item:nth-child(1) { animation-delay: 0.2s; }
+        .practice-item:nth-child(2) { animation-delay: 0.4s; }
+        .practice-item:nth-child(3) { animation-delay: 0.6s; }
+        .practice-item:nth-child(4) { animation-delay: 0.8s; }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-30px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .practice-item::before {
+            content: "✨";
+            position: absolute;
+            left: 0;
+            font-size: 2rem;
+        }
+        
+        /* Final CTA */
+        .cta-slide {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            text-align: center;
+        }
+        
+        .cta-title {
+            font-size: 3.5rem;
+            margin-bottom: 2rem;
+            font-weight: bold;
+        }
+        
+        .cta-question {
+            font-size: 2.5rem;
+            font-style: italic;
+            margin-top: 3rem;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        /* Navigation dots */
+        .nav-dots {
+            position: fixed;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            margin: 1rem 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .dot:hover, .dot.active {
+            background: #fff;
+            transform: scale(1.5);
+        }
+        
+        /* Footer Cube Animation */
+        .footer-cube {
+            width: 60px;
+            height: 60px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotateCube 4s infinite linear;
+        }
+        
+        @keyframes rotateCube {
+            0% { transform: rotateX(0deg) rotateY(0deg); }
+            100% { transform: rotateX(360deg) rotateY(360deg); }
+        }
+        
+        .footer-cube-face {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .footer-front {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(118, 75, 162, 0.8));
+            transform: translateZ(30px);
+        }
+        
+        .footer-back {
+            background: linear-gradient(135deg, rgba(0, 221, 136, 0.8), rgba(102, 126, 234, 0.8));
+            transform: rotateY(180deg) translateZ(30px);
+        }
+        
+        .footer-left {
+            background: linear-gradient(135deg, rgba(255, 170, 0, 0.8), rgba(255, 68, 68, 0.8));
+            transform: rotateY(-90deg) translateZ(30px);
+        }
+        
+        .footer-right {
+            background: linear-gradient(135deg, rgba(118, 75, 162, 0.8), rgba(255, 170, 0, 0.8));
+            transform: rotateY(90deg) translateZ(30px);
+        }
+        
+        .footer-top {
+            background: linear-gradient(135deg, rgba(0, 221, 136, 0.8), rgba(255, 68, 68, 0.8));
+            transform: rotateX(90deg) translateZ(30px);
+        }
+        
+        .footer-bottom {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.8), rgba(0, 221, 136, 0.8));
+            transform: rotateX(-90deg) translateZ(30px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Dots -->
+    <div class="nav-dots">
+        <div class="dot active" onclick="scrollToSlide(0)"></div>
+        <div class="dot" onclick="scrollToSlide(1)"></div>
+        <div class="dot" onclick="scrollToSlide(2)"></div>
+        <div class="dot" onclick="scrollToSlide(3)"></div>
+        <div class="dot" onclick="scrollToSlide(4)"></div>
+        <div class="dot" onclick="scrollToSlide(5)"></div>
+        <div class="dot" onclick="scrollToSlide(6)"></div>
+        <div class="dot" onclick="scrollToSlide(7)"></div>
+        <div class="dot" onclick="scrollToSlide(8)"></div>
+        <div class="dot" onclick="scrollToSlide(9)"></div>
+    </div>
+
+    <!-- Slide 1: Opening Hook -->
+    <div class="slide hook-slide">
+        <div class="hook-number">97%</div>
+        <div class="hook-text">
+            of your audience has already mentally checked out<br>
+            before you reach slide 3.<br><br>
+            <strong>Unless you have a hook.</strong>
+        </div>
+    </div>
+
+    <!-- Slide 2: Title Slide -->
+    <div class="slide title-slide">
+        <h1 class="main-title">Hooked on Insights</h1>
+        <p class="subtitle">Transform Your Market Research from Data Dumps<br>to Binge-Worthy Presentations</p>
+    </div>
+
+    <!-- Slide 3: Hook Types Grid -->
+    <div class="slide">
+        <h2 class="main-title" style="font-size: 3rem; margin-bottom: 3rem;">The 8 Power Hooks</h2>
+        <div class="hooks-grid">
+            <div class="hook-card">
+                <span class="hook-icon">📖</span>
+                <h3 class="hook-title">The Story Hook</h3>
+                <p class="hook-example">"8 out of 10 shoppers reach for Brand A instinctively. Let's follow Sarah's journey to understand why..."</p>
+            </div>
+            <div class="hook-card">
+                <span class="hook-icon">❓</span>
+                <h3 class="hook-title">The Question Hook</h3>
+                <p class="hook-example">"If 60% of your loyal customers are already dating your competitor, is it really loyalty?"</p>
+            </div>
+            <div class="hook-card">
+                <span class="hook-icon">💥</span>
+                <h3 class="hook-title">The Surprise Hook</h3>
+                <p class="hook-example">"Plot twist: Your cheapest product has the highest loyalty score. Here's why..."</p>
+            </div>
+            <div class="hook-card">
+                <span class="hook-icon">🎨</span>
+                <h3 class="hook-title">The Visual Hook</h3>
+                <p class="hook-example">*Shows heat map of emotions* "This is your customer's brain on checkout. Notice the red zones?"</p>
+            </div>
+            <div class="hook-card">
+                <span class="hook-icon">♟️</span>
+                <h3 class="hook-title">The Analogy Hook</h3>
+                <p class="hook-example">"Your market is a chessboard. They moved their queen. You're still moving pawns."</p>
+            </div>
+            <div class="hook-card">
+                <span class="hook-icon">🎬</span>
+                <h3 class="hook-title">The Cliffhanger Hook</h3>
+                <p class="hook-example">"One product scored 94% purchase intent. I'll reveal which one... after we understand why."</p>
+            </div>
+            <div class="hook-card">
+                <span class="hook-icon">😂</span>
+                <h3 class="hook-title">The Humor Hook</h3>
+                <p class="hook-example">"We surveyed 2,000 consumers. 1,950 answered thoughtfully. The other 50 reminded us why data cleaning is a full-time job."</p>
+            </div>
+            <div class="hook-card">
+                <span class="hook-icon">🔄</span>
+                <h3 class="hook-title">The Contradiction Hook</h3>
+                <p class="hook-example">"Everyone thinks Gen Z is price-driven. Our data says 72% choose values over discounts. Let me show you..."</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Interactive Visual Example -->
+    <div class="slide visual-example">
+        <div class="example-container">
+            <div class="example-visual">
+                <div class="transform-container">
+                    <div class="static-table" id="staticTable">
+                        <div class="table-row">Brand A: 60%</div>
+                        <div class="table-row">Brand B: 85%</div>
+                        <div class="table-row">Brand C: 45%</div>
+                        <div class="table-row">Brand D: 90%</div>
+                        <div class="table-row">Brand E: 70%</div>
+                        <div style="text-align: center; margin-top: 2rem; opacity: 0.7;">
+                            Static Data Table 📊
+                        </div>
+                    </div>
+                    <div class="chart-animation" id="animatedChart">
+                        <div class="bar">
+                            <span class="bar-value">60%</span>
+                            <span class="bar-label">Brand A</span>
+                        </div>
+                        <div class="bar">
+                            <span class="bar-value">85%</span>
+                            <span class="bar-label">Brand B</span>
+                        </div>
+                        <div class="bar">
+                            <span class="bar-value">45%</span>
+                            <span class="bar-label">Brand C</span>
+                        </div>
+                        <div class="bar">
+                            <span class="bar-value">90%</span>
+                            <span class="bar-label">Brand D</span>
+                        </div>
+                        <div class="bar">
+                            <span class="bar-value">70%</span>
+                            <span class="bar-label">Brand E</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="transform-button" onclick="transformData()">
+                    🎨 Click to Transform Data
+                </button>
+            </div>
+            <div class="example-text">
+                <h3 class="example-title">From Boring 📊<br>To BRILLIANT 🚀</h3>
+                <p class="example-description">
+                    Watch the magic happen!<br><br>
+                    Click the button to see how static tables transform into animated, memorable visualizations that your audience will actually remember.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Interactive Demo -->
+    <div class="slide interactive-demo">
+        <h2 class="demo-question">Quick: What drives Gen Z purchases most?</h2>
+        <div class="demo-options">
+            <button class="demo-button" onclick="revealAnswer()">Price & Discounts</button>
+            <button class="demo-button" onclick="revealAnswer()">Brand Values</button>
+            <button class="demo-button" onclick="revealAnswer()">Social Proof</button>
+            <button class="demo-button" onclick="revealAnswer()">Convenience</button>
+        </div>
+        <div class="reveal-answer" id="answer">
+            <strong>Surprise!</strong> 72% choose brand values over discounts.<br>
+            Your audience just experienced an interactive hook. They'll remember this stat.
+        </div>
+    </div>
+
+    <!-- Slide 6: Additional Hook Ideas -->
+    <div class="slide ideas-slide">
+        <h2 class="main-title" style="font-size: 3rem; margin-bottom: 2rem; color: #2d3436;">7 Innovative Hook Ideas</h2>
+        <div class="ideas-grid">
+            <div class="idea-card">
+                <span class="idea-number">1</span>
+                <h3 class="idea-title">Trailer-Style Openings</h3>
+                <p class="idea-description">Begin with a one-minute highlight reel of the "top 5 insights" to set curiosity.</p>
+            </div>
+            <div class="idea-card">
+                <span class="idea-number">2</span>
+                <h3 class="idea-title">Interactive Polls</h3>
+                <p class="idea-description">Start with a quick audience poll: "How many think price is your #1 driver?" Compare live with survey results.</p>
+            </div>
+            <div class="idea-card">
+                <span class="idea-number">3</span>
+                <h3 class="idea-title">Persona Introductions</h3>
+                <p class="idea-description">Instead of segment tables, introduce customers as characters: "Meet Ayesha, the Convenience Seeker..."</p>
+            </div>
+            <div class="idea-card">
+                <span class="idea-number">4</span>
+                <h3 class="idea-title">Future Hooks</h3>
+                <p class="idea-description">Link insights to what's next: "Here's what your customer journey might look like in 2030."</p>
+            </div>
+            <div class="idea-card">
+                <span class="idea-number">5</span>
+                <h3 class="idea-title">Metaphorical Props</h3>
+                <p class="idea-description">For pricing studies, show a Rubik's Cube: "Pricing is about finding the perfect alignment."</p>
+            </div>
+            <div class="idea-card">
+                <span class="idea-number">6</span>
+                <h3 class="idea-title">Meme/Pop Culture Hooks</h3>
+                <p class="idea-description">Use trending memes to explain consumer behavior in a relatable, memorable way.</p>
+            </div>
+            <div class="idea-card">
+                <span class="idea-number">7</span>
+                <h3 class="idea-title">Reverse Journey Hooks</h3>
+                <p class="idea-description">Start from the big insight and rewind through the evidence, building suspense backwards.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Cliffhanger Example -->
+    <div class="slide cliffhanger-slide">
+        <h2 style="font-size: 3rem; margin-bottom: 2rem;">The Cliffhanger in Action</h2>
+        <div class="countdown">3</div>
+        <p style="font-size: 1.8rem; margin-top: 2rem;">
+            seconds until your biggest competitor's weakness is revealed...<br><br>
+            <em>(This tension? That's what keeps them watching.)</em>
+        </p>
+    </div>
+
+    <!-- Slide 8: Best Practices -->
+    <div class="slide practices-slide">
+        <h2 class="main-title" style="font-size: 3rem;">The Golden Rules</h2>
+        <ul class="practices-list">
+            <li class="practice-item">Hook in the first 60 seconds or lose them forever</li>
+            <li class="practice-item">Drop mini-hooks every 5 minutes to reignite attention</li>
+            <li class="practice-item">End with a forward-looking hook: "Where will you be in 2027?"</li>
+            <li class="practice-item">Balance showmanship with substance - hooks must link to data</li>
+        </ul>
+    </div>
+
+    <!-- Slide 9: Final CTA -->
+    <div class="slide cta-slide">
+        <h2 class="cta-title">Your Data Has a Story</h2>
+        <p style="font-size: 1.8rem; max-width: 800px; margin: 0 auto;">
+            Every chart hides a human truth.<br>
+            Every statistic can spark action.<br>
+            Every presentation can be unforgettable.<br>
+        </p>
+        <p class="cta-question">
+            "What's your trailer moment?"
+        </p>
+        
+        <!-- insights3D Footer -->
+        <div style="margin-top: 80px; padding-top: 40px; border-top: 2px solid rgba(255,255,255,0.3);">
+            <div class="logo-container" style="display: inline-block; margin-bottom: 20px; perspective: 1000px;">
+                <div class="footer-cube">
+                    <div class="footer-cube-face footer-front">📊</div>
+                    <div class="footer-cube-face footer-back">💡</div>
+                    <div class="footer-cube-face footer-left">🔍</div>
+                    <div class="footer-cube-face footer-right">📈</div>
+                    <div class="footer-cube-face footer-top">🎯</div>
+                    <div class="footer-cube-face footer-bottom">🌐</div>
+                </div>
+            </div>
+            <h3 style="font-size: 2em; margin-bottom: 10px; color: white;">insights3D</h3>
+            <p style="font-size: 1.1em; margin-bottom: 25px; opacity: 0.9; color: white;">Conversation Insights | Data-Driven. Digital. Decoded by AI</p>
+            <p style="font-size: 1.1em; margin-bottom: 10px; color: white;">© Copyright Insights3d.com</p>
+            <p style="font-size: 1em; color: white;">Contact <a href="mailto:aneesh@insights3d.com" style="color: white; text-decoration: underline;">aneesh@insights3d.com</a> to generate your custom report</p>
+        </div>
+    </div>
+
+    <script>
+        // Transform data visualization
+        let isTransformed = false;
+        function transformData() {
+            const staticTable = document.getElementById('staticTable');
+            const animatedChart = document.getElementById('animatedChart');
+            const button = document.querySelector('.transform-button');
+            
+            if (!isTransformed) {
+                staticTable.classList.add('hidden');
+                animatedChart.classList.add('active');
+                
+                // Add animation to bars
+                const bars = animatedChart.querySelectorAll('.bar');
+                bars.forEach((bar, index) => {
+                    bar.style.animation = `growBar 1s ease-out ${index * 0.2}s forwards`;
+                });
+                
+                button.innerHTML = '📊 Back to Static View';
+                isTransformed = true;
+            } else {
+                staticTable.classList.remove('hidden');
+                animatedChart.classList.remove('active');
+                
+                // Remove animation
+                const bars = animatedChart.querySelectorAll('.bar');
+                bars.forEach(bar => {
+                    bar.style.animation = '';
+                });
+                
+                button.innerHTML = '🎨 Click to Transform Data';
+                isTransformed = false;
+            }
+        }
+        
+        // Smooth scroll to slides
+        function scrollToSlide(index) {
+            const slides = document.querySelectorAll('.slide');
+            slides[index].scrollIntoView({ behavior: 'smooth' });
+            
+            // Update active dot
+            document.querySelectorAll('.dot').forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+        }
+
+        // Reveal answer function
+        function revealAnswer() {
+            document.getElementById('answer').classList.add('show');
+        }
+
+        // Countdown animation
+        let countdown = 3;
+        setInterval(() => {
+            const countElement = document.querySelector('.countdown');
+            if (countElement) {
+                countdown = countdown > 1 ? countdown - 1 : 3;
+                countElement.textContent = countdown;
+            }
+        }, 1000);
+
+        // Update active dot on scroll
+        window.addEventListener('scroll', () => {
+            const slides = document.querySelectorAll('.slide');
+            const scrollPos = window.scrollY + window.innerHeight / 2;
+            
+            slides.forEach((slide, index) => {
+                const slideTop = slide.offsetTop;
+                const slideBottom = slideTop + slide.offsetHeight;
+                
+                if (scrollPos >= slideTop && scrollPos < slideBottom) {
+                    document.querySelectorAll('.dot').forEach((dot, i) => {
+                        dot.classList.toggle('active', i === index);
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
